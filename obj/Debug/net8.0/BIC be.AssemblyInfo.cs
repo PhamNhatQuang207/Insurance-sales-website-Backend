@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BIC be")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+52b25bb92ae5acd9df1d7201bf4153072c4f9602")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7ba7fede1bfdefd83d48219eef92e3a5d9d4e101")]
 [assembly: System.Reflection.AssemblyProductAttribute("BIC be")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BIC be")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -5,7 +5,7 @@ using MyInsuranceApi.Data;
 using MyInsuranceApi.Models;
 namespace BIC_be.Controller
 {
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     [ApiController]
     public class ProductsController : ControllerBase
     {
@@ -14,7 +14,7 @@ namespace BIC_be.Controller
         {
             _context = context;
         }
-        [HttpGet("bySlug/{slug}")]
+        [HttpGet("{slug}")]
         public async Task<ActionResult<Product>> GetProductBySlug(string slug)
         {
             if (string.IsNullOrEmpty(slug))

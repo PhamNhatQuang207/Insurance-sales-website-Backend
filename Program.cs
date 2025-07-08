@@ -27,8 +27,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors(); // Kích hoạt CORS (phải đặt trước UseAuthorization và MapControllers)
-
+app.UseCors(); 
 app.UseAuthorization();
 
 app.MapControllers();

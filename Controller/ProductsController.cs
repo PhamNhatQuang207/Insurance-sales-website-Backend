@@ -37,6 +37,14 @@ namespace BIC_be.Controller
 
             return product;
         }
-
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Product>>> GetProducts()
+        {
+            if (_context.Products == null)
+            {
+                return NotFound("Không tìm thấy dữ liệu sản phẩm.");
+            }
+            return await _context.Products.ToListAsync();
+        }
     }
 }

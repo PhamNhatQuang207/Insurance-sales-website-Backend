@@ -60,7 +60,7 @@ namespace MyInsuranceApi.Models
         public decimal? Old_Price { get; set; } // decimal(18,0) -> decimal?
 
         [Column("price")]
-        public decimal Price { get; set; } // decimal(18,0) -> decimal?
+        public decimal? Price { get; set; } // decimal(18,0) -> decimal?
 
         [Column("code")]
         public string? Code { get; set; } // varchar(255) -> string?

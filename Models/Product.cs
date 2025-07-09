@@ -2,10 +2,11 @@
 using System; // Cần thiết cho DateTime
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace MyInsuranceApi.Models
 {
-    [Table("mybic_products")]
+    [Table("mybic_products", Schema = "dbo")]  
     public class Product
     {
         [Key] 
@@ -59,7 +60,7 @@ namespace MyInsuranceApi.Models
         public decimal? Old_Price { get; set; } // decimal(18,0) -> decimal?
 
         [Column("price")]
-        public decimal? Price { get; set; } // decimal(18,0) -> decimal?
+        public decimal Price { get; set; } // decimal(18,0) -> decimal?
 
         [Column("code")]
         public string? Code { get; set; } // varchar(255) -> string?

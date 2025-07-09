@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyInsuranceApi.Data;
 using MyInsuranceApi.Models;
-namespace BIC_be.Controller
+namespace MyInsuranceApi.Controllers
 {
     [Route("[controller]")]
     [ApiController]

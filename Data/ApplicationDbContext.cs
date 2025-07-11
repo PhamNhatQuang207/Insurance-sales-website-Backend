@@ -9,13 +9,19 @@ namespace MyInsuranceApi.Data
 
         public DbSet<Product> Products { get; set; } = default!;
         public DbSet<Order> Orders { get; set; } = default!;
+
+        public DbSet<Category> Categories { get; set; } = default!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<Product>()
                 .HasIndex(p => p.Slug)
                 .IsUnique();
-
+            modelBuilder.Entity<Product>()
+                .HasOne<Category>()
+                .WithMany(c => c.Products)
+                .HasForeignKey(p => p.G_Id)
+                .HasConstraintName("FK_mybic_products_mybic_category");
             modelBuilder.Entity<Order>()
                 .Property(o => o.TimeCreate)
                 .HasDefaultValueSql("GETDATE()");
@@ -24,11 +30,11 @@ namespace MyInsuranceApi.Data
                 .Property(o => o.PaymentStatus)
                 .HasDefaultValue("Pending");
 
-             modelBuilder.Entity<Order>()
-                .HasOne<Product>() 
-                .WithMany()        
-                .HasForeignKey(o => o.ProductId) 
-                .HasConstraintName("FK_Orders_mybic_products");
+            modelBuilder.Entity<Order>()
+               .HasOne<Product>()
+               .WithMany()
+               .HasForeignKey(o => o.ProductId)
+               .HasConstraintName("FK_Orders_mybic_products");            
         }
     }
 }

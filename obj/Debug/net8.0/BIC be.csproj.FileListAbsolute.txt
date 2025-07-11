@@ -193,3 +193,4 @@
 /home/quang/VSCODE/BIC web-app/BIC be/bin/Debug/net8.0/Swashbuckle.AspNetCore.SwaggerGen.dll
 /home/quang/VSCODE/BIC web-app/BIC be/bin/Debug/net8.0/Swashbuckle.AspNetCore.SwaggerUI.dll
 /home/quang/VSCODE/BIC web-app/BIC be/obj/Debug/net8.0/BIC be.MvcApplicationPartsAssemblyInfo.cs
+/home/quang/VSCODE/BIC web-app/BIC be/bin/Debug/net8.0/Data/StaticPagesData.json

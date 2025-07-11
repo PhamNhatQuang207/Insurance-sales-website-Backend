@@ -1,0 +1,34 @@
+[
+  {
+    "pageName": "tro-thanh-dai-ly",
+    "mainImage": "https://mybicuat.sunteco.cloud/assets/images/backgrounds/agency.png",
+    "headerTitle": "Đồng Hành Và Phát Triển Cùng BIC",
+    "pageTitle": "ĐỒNG HÀNH VÀ PHÁT TRIỂN CÙNG BIC",
+    "sections": [
+      {
+        "title": "Lý do trở thành Đại lý bảo hiểm của BIC",
+        "content": "<h3>Tự do</h3><h3>Thu thập không giới hạn</h3><h3>Đào tạo miễn phí</h3><h3>Hỗ trợ cộng đồng</h3>"
+      },
+      {
+        "title": "Điều kiện để trở thành đại lý BIC",
+        "content": "<h3>Luật kinh doanh bảo hiểm Việt Nam cũng quy định về điều kiện hoạt động của đại lý bảo hiểm phi nhân thọ như sau: </h3><p>- Là công dân Việt Nam thường trú tại Việt Nam.</p><p>- Từ đủ 18 tuổi trở lên, có năng lực hành vi dân sự đầy đủ.</p><p>- Có chứng chỉ đào tạo đại lý bảo hiểm do doanh nghiệp bảo hiểm hoặc Hiệp hội bảo hiểm Việt Nam cấp.</p>"
+      }
+    ]
+  },
+  {
+    "pageName": "dieu-khoan",
+    "mainImage": "https://mybicuat.sunteco.cloud/assets/images/backgrounds/default.png",
+    "headerTitle": "Điều khoản và Điều kiện",
+    "pageTitle": "ĐIỀU KHOẢN SỬ DỤNG",
+    "sections": [
+      {
+        "title": "Phần 1: Giới thiệu",
+        "content": "<p>Nội dung giới thiệu...</p>"
+      },
+      {
+        "title": "Phần 2: Quy định chung",
+        "content": "<p>Nội dung quy định...</p>"
+      }
+    ]
+  }
+]

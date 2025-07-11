@@ -18,7 +18,7 @@ namespace MyInsuranceApi.Data
                 .HasIndex(p => p.Slug)
                 .IsUnique();
             modelBuilder.Entity<Product>()
-                .HasOne<Category>()
+                .HasOne(p => p.Category)
                 .WithMany(c => c.Products)
                 .HasForeignKey(p => p.G_Id)
                 .HasConstraintName("FK_mybic_products_mybic_category");

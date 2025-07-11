@@ -64,30 +64,55 @@ namespace MyInsuranceApi.Controller
 
             return products;
         }
-        [HttpGet("with-product-headers")]
-        public async Task<ActionResult<IEnumerable<CategoryHeaderDto>>> GetCategoriesWithProductHeaders()
-        {
-            var categories = await _context.Categories
-                                 .Include(c => c.Products)
-                                 .Select(c => new CategoryHeaderDto
-                                 {
-                                     Id = c.Id,
-                                     Title = c.Title,
-                                     Products = c.Products.Select(p => new ProductSlugDto
-                                     {
-                                         Id = p.Id,
-                                         Title = p.Title,
-                                         Slug = p.Slug
-                                     }).ToList()
-                                 })
-                                 .ToListAsync();
 
-            if (categories == null)
+        [HttpGet("ca-nhan")]
+        public async Task<ActionResult<IEnumerable<CategoryHeaderDto>>> GetPersonalCategories()
+        {
+            return await GetCategoriesByParentId(0);
+        }
+
+        [HttpGet("doanh-nghiep")]
+        public async Task<ActionResult<IEnumerable<CategoryHeaderDto>>> GetBusinessCategories()
+        {
+            return await GetCategoriesByParentId(1);
+        }
+
+        private async Task<ActionResult<IEnumerable<CategoryHeaderDto>>> GetCategoriesByParentId(int parentId)
+        {
+            var products = await _context.Products
+                                        .Include(p => p.Category) // Include the Category navigation property
+                                         .Where(p => p.P_Id == parentId) // Use the PId column directly
+                                         .ToListAsync();
+            
+            if (!products.Any())
             {
-                return NotFound();
+                return Ok(new List<CategoryHeaderDto>());
+            }
+            
+            var groupedProducts = products.GroupBy(p => p.G_Id); // Group by GId
+
+            var result = new List<CategoryHeaderDto>();
+
+            foreach (var group in groupedProducts)
+            {
+                var firstProductInGroup = group.First();
+                
+                var categoryDto = new CategoryHeaderDto
+                {
+                    Id = firstProductInGroup.Category?.Id ?? 0, 
+                    Title = firstProductInGroup.Category?.Title, 
+                    Products = group.Select(p => new ProductSlugDto
+                    {
+                        Id = p.Id,
+                        Title = p.Title,
+                        Slug = p.Slug
+                    }).ToList()
+                };
+
+                result.Add(categoryDto);
             }
 
-            return Ok(categories);
+            return Ok(result);
         }
     }
 }

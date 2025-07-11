@@ -6,12 +6,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MyInsuranceApi.Models
 {
-    [Table("mybic_products", Schema = "dbo")]  
+    [Table("mybic_products", Schema = "dbo")]
     public class Product
     {
-        [Key] 
-        [Column("id")] 
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)] 
+        [Key]
+        [Column("id")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         [Column("title")]
@@ -160,5 +160,7 @@ namespace MyInsuranceApi.Models
 
         [Column("target")]
         public int? Target { get; set; } // int -> int?
+        [ForeignKey("G_Id")]
+        public Category? Category { get; set; }
     }
 }

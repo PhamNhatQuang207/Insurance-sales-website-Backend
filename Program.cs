@@ -19,7 +19,7 @@ builder.Services.AddCors(options =>
 });
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
-
+builder.Services.AddMemoryCache();
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {

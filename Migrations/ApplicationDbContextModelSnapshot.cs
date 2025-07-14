@@ -261,9 +261,6 @@ namespace BIC_be.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("boi_thuong_app");
 
-                    b.Property<int?>("CategoryId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Code")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("code");
@@ -442,8 +439,6 @@ namespace BIC_be.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId");
-
                     b.HasIndex("G_Id");
 
                     b.HasIndex("Slug")
@@ -467,10 +462,6 @@ namespace BIC_be.Migrations
                 {
                     b.HasOne("MyInsuranceApi.Models.Category", "Category")
                         .WithMany("Products")
-                        .HasForeignKey("CategoryId");
-
-                    b.HasOne("MyInsuranceApi.Models.Category", null)
-                        .WithMany()
                         .HasForeignKey("G_Id")
                         .HasConstraintName("FK_mybic_products_mybic_category");
 

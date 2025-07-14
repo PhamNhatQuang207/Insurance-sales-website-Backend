@@ -1,0 +1,31 @@
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  db:
+    container_name: my_sqlserver
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Quang2005 # <- Thay mật khẩu này bằng mật khẩu mạnh của bạn
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql_server_data:/var/opt/mssql
+
+  backend:
+    container_name: my_backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=db;Database=BIC-database;User Id=sa;Password=Quang2005;TrustServerCertificate=True;MultipleActiveResultSets=true;
+      - ASPNETCORE_URLS=http://+:80
+
+volumes:
+  sql_server_data:

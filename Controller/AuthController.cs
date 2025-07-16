@@ -25,7 +25,7 @@ namespace BIC_be.Controller
             {
                 return BadRequest("User already exists");
             }
-            return Ok(request);
+            return Ok("register complete");
         }
 
         [HttpPost("login")]
@@ -36,7 +36,7 @@ namespace BIC_be.Controller
             {
                 return BadRequest("Invalid username or password");
             }
-            return Ok(result);
+            return Ok("Login complete");
         }
 
         [HttpPost("refresh-token")]

@@ -11,6 +11,7 @@ namespace MyInsuranceApi.Data
         public DbSet<Order> Orders { get; set; } = default!;
 
         public DbSet<Category> Categories { get; set; } = default!;
+        public DbSet<User> Users { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -34,7 +35,10 @@ namespace MyInsuranceApi.Data
                .HasOne<Product>()
                .WithMany()
                .HasForeignKey(o => o.ProductId)
-               .HasConstraintName("FK_Orders_mybic_products");            
+               .HasConstraintName("FK_Orders_mybic_products");
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.Username)
+                .IsUnique();
         }
     }
 }

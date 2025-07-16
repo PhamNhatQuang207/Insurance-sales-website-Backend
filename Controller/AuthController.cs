@@ -25,7 +25,7 @@ namespace BIC_be.Controller
             {
                 return BadRequest("User already exists");
             }
-            return Ok("register complete");
+            return Ok(new { message = "register complete" });
         }
 
         [HttpPost("login")]

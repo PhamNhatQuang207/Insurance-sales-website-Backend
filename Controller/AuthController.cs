@@ -36,7 +36,7 @@ namespace BIC_be.Controller
             {
                 return BadRequest("Invalid username or password");
             }
-            return Ok("Login complete");
+            return Ok(result);
         }
 
         [HttpPost("refresh-token")]

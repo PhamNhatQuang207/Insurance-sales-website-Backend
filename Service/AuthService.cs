@@ -91,7 +91,10 @@ public class AuthService(ApplicationDbContext context, IConfiguration configurat
         {
             new Claim(ClaimTypes.Name, user.Username),
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Role,user.Role)
+            new Claim(ClaimTypes.Role,user.Role),
+            new Claim("FullName", user.FullName ?? string.Empty),
+            new Claim("Email", user.Email ?? string.Empty),
+            new Claim("Role", user.Role)
         };
         var key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(configuration.GetValue<string>("AppSettings:Token")!));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512);

@@ -89,9 +89,8 @@ public class AuthService(ApplicationDbContext context, IConfiguration configurat
     {
         var claims = new List<Claim>
         {
-            new Claim(ClaimTypes.Name, user.Username),
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Role,user.Role),
+            new Claim("Name", user.Username),
+            new Claim("Id", user.Id.ToString()),
             new Claim("FullName", user.FullName ?? string.Empty),
             new Claim("Email", user.Email ?? string.Empty),
             new Claim("Role", user.Role)

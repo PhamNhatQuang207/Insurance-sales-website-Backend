@@ -49,7 +49,7 @@ namespace BIC_be.Controller
             }
             return Ok(result);
         }
-
+        [Authorize]
         [HttpGet]
         public IActionResult AuthenticatedOnlyEndpoint()
         {

@@ -51,7 +51,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
     };
 });
 
-builder.Services.AddScoped< AuthService>();
+builder.Services.AddAuthorization(); // Add this line
+builder.Services.AddScoped<AuthService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddCors(options =>
 {
@@ -74,6 +75,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(); 
+app.UseAuthentication(); // Add this line - MUST come before UseAuthorization
 app.UseAuthorization();
 
 

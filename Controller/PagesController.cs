@@ -9,6 +9,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Primitives;
 using BIC_be.Dtos;
+using Microsoft.AspNetCore.Authorization;
 namespace MyInsuranceApi.Controller
 {
     [Route("[controller]")]
@@ -70,6 +71,62 @@ namespace MyInsuranceApi.Controller
             }
 
             return Ok(pageData);
+        }
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> GetAllPages()
+        {
+            var staticPages = await GetStaticPagesDataAsync();
+            return Ok(staticPages);
+        }
+        [Authorize(Roles = "Admin")]
+        [HttpPost("{pageName}")]
+        public async Task<IActionResult> UpdatePage(string pageName, [FromBody] StaticPageDto newPage)
+        {
+            var staticPages = await GetStaticPagesDataAsync();
+            var pageData = staticPages.FirstOrDefault(p => p.PageName?.ToLower() == pageName.ToLower());
+
+            if (pageData == null)
+            {
+                return NotFound("Không tìm thấy trang này.");
+            }
+
+            // Cập nhật dữ liệu trang
+            pageData.MainImage = newPage.MainImage;
+            pageData.HeaderTitle = newPage.HeaderTitle;
+            pageData.PageTitle = newPage.PageTitle;
+            pageData.Sections = newPage.Sections;
+
+            // Lưu dữ liệu vào file JSON
+            var filePath = Path.Combine(_env.ContentRootPath, "Data", "StaticPagesData.json");
+            
+            try
+            {
+                // Tạo thư mục nếu chưa tồn tại
+                var directory = Path.GetDirectoryName(filePath);
+                if (!Directory.Exists(directory))
+                {
+                    Directory.CreateDirectory(directory!);
+                }
+
+                // Serialize và ghi vào file
+                var jsonString = JsonSerializer.Serialize(staticPages, new JsonSerializerOptions 
+                { 
+                    WriteIndented = true,
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                });
+                
+                await System.IO.File.WriteAllTextAsync(filePath, jsonString);
+
+                // Xóa cache để buộc reload dữ liệu mới
+                _cache.Remove(CacheKey);
+
+                return Ok(pageData);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi khi lưu dữ liệu: {ex.Message}");
+            }
         }
     }
 }

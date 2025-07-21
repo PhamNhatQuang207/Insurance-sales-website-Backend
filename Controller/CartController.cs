@@ -94,7 +94,7 @@ namespace BIC_be.Controller
                 CartId = cartId,
                 ProductId = cartItemDto.ProductId,
                 ProductName = product.Title ?? string.Empty,
-                Price = product.Price ?? 0,
+                Price = cartItemDto.Price,
                 BuyerName = cartItemDto.BuyerName,
                 BuyerId = cartItemDto.BuyerId,
                 BuyerEmail = cartItemDto.BuyerEmail,
@@ -188,22 +188,6 @@ namespace BIC_be.Controller
             await _context.SaveChangesAsync();
 
             return NoContent();
-        }
-
-        [HttpGet("{cartId}/items")]
-        public async Task<ActionResult<IEnumerable<CartItem>>> GetCartItems(int cartId)
-        {
-            var cart = await _context.Carts.FindAsync(cartId);
-            if (cart == null)
-            {
-                return NotFound("Cart not found.");
-            }
-
-            var cartItems = await _context.CartItems
-                .Where(ci => ci.CartId == cartId)
-                .ToListAsync();
-
-            return Ok(cartItems);
         }
 
         [HttpPost("items/{cartItemId}/checkout")]

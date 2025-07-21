@@ -31,7 +31,7 @@ namespace BIC_be.Controller
             var newOrder = new Order
             {
                 ProductId = orderDto.ProductId,
-                ProductName = product.Title,
+                ProductName = product.Title ?? string.Empty,
                 Price = product.Price ?? 0,
 
 

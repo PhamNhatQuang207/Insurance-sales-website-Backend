@@ -12,6 +12,8 @@ namespace MyInsuranceApi.Data
 
         public DbSet<Category> Categories { get; set; } = default!;
         public DbSet<User> Users { get; set; } = null!;
+        public DbSet<Cart> Carts { get; set; } = null!;
+        public DbSet<CartItem> CartItems { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -39,6 +41,16 @@ namespace MyInsuranceApi.Data
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Username)
                 .IsUnique();
+            modelBuilder.Entity<Cart>()
+                .HasMany(c => c.Items)
+                .WithOne()
+                .HasForeignKey(ci => ci.CartId)
+                .HasConstraintName("FK_CartItems_Cart");
+            modelBuilder.Entity<CartItem>()
+                .HasOne<Product>()
+                .WithMany()
+                .HasForeignKey(ci => ci.ProductId)
+                .HasConstraintName("FK_CartItems_Products");
         }
     }
 }

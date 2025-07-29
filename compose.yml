@@ -6,11 +6,13 @@ services:
   db:
     container_name: my_sqlserver
     image: mcr.microsoft.com/mssql/server:2022-latest
+    user: "0:0"  # Run as root to avoid permission issues
     environment:
       - ACCEPT_EULA=Y
       - SA_PASSWORD=Quang2005 # <- Thay mật khẩu này bằng mật khẩu mạnh của bạn
+      - MSSQL_PID=Developer
     ports:
-      - "1433:1433"
+      - "1434:1433"  # Using port 1434 on host to avoid conflict
     volumes:
       - sql_server_data:/var/opt/mssql
 
@@ -20,12 +22,14 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "8080:8080"
+      - "8080:80"
     depends_on:
       - db
     environment:
       - ConnectionStrings__DefaultConnection=Server=db;Database=BIC-database;User Id=sa;Password=Quang2005;TrustServerCertificate=True;MultipleActiveResultSets=true;
       - ASPNETCORE_URLS=http://+:80
+      - ASPNETCORE_ENVIRONMENT=Production
+      - AppSettings__Token=myBICsupersecretkeyyyyyyyyyyysuperlonggggggggggg!!!!!!!!!!!!!!!!!!!!!!
 
 volumes:
   sql_server_data:

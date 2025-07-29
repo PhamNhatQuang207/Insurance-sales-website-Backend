@@ -22,6 +22,8 @@ ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 
 WORKDIR /app
 COPY --from=build /app/publish .
+# Copy the Seed folder for database seeding
+COPY Seed/ ./Seed/
 EXPOSE 80
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_URLS=http://+:80

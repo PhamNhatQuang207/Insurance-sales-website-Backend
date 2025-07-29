@@ -48,7 +48,6 @@ namespace MyInsuranceApi.Service
                 // Seed Products (after categories)
                 await SeedProductsAsync();
 
-                await _context.SaveChangesAsync();
                 _logger.LogInformation("Database seeding completed successfully!");
             }
             catch (Exception ex)
@@ -96,7 +95,20 @@ namespace MyInsuranceApi.Service
                             CreatedBy = IsNullOrEmpty(csvCategory.CreatedBy) ? "0" : csvCategory.CreatedBy,
                             UpdatedBy = IsNullOrEmpty(csvCategory.UpdatedBy) ? "0" : csvCategory.UpdatedBy,
                             Status = ParseByteOrDefault(csvCategory.Status, 1),
-                            Link = IsNullOrEmpty(csvCategory.Link) ? null : csvCategory.Link
+                            Link = IsNullOrEmpty(csvCategory.Link) ? null : csvCategory.Link,
+                            Code = IsNullOrEmpty(csvCategory.Code) ? null : csvCategory.Code,
+                            ShortTitle = IsNullOrEmpty(csvCategory.ShortTitle) ? null : csvCategory.ShortTitle,
+                            Icon = IsNullOrEmpty(csvCategory.Icon) ? null : csvCategory.Icon,
+                            Picture = IsNullOrEmpty(csvCategory.Picture) ? null : csvCategory.Picture,
+                            PictureHover = IsNullOrEmpty(csvCategory.PictureHover) ? null : csvCategory.PictureHover,
+                            AppIcon = IsNullOrEmpty(csvCategory.AppIcon) ? null : csvCategory.AppIcon,
+                            Keyword = IsNullOrEmpty(csvCategory.Keyword) ? null : csvCategory.Keyword,
+                            Description = IsNullOrEmpty(csvCategory.Description) ? null : csvCategory.Description,
+                            ForWeb = ParseByteOrNull(csvCategory.ForWeb),
+                            ForApp = ParseByteOrNull(csvCategory.ForApp),
+                            ForAgent = ParseByteOrNull(csvCategory.ForAgent),
+                            Type = ParseByteOrDefault(csvCategory.Type, 1), // Required field, default to 1
+                            IsDeleted = ParseBoolOrDefault(csvCategory.IsDeleted, false)
                         };
 
                         // Handle datetime fields
@@ -111,8 +123,36 @@ namespace MyInsuranceApi.Service
                     }
                 }
 
-                _context.Categories.AddRange(categories);
-                _logger.LogInformation("Seeded {Count} categories", categories.Count);
+                // Enable IDENTITY_INSERT for the table using transaction
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+                try
+                {
+                    await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT mybic_category ON");
+                    
+                    // Insert categories one by one using raw SQL to ensure IDENTITY_INSERT works
+                    foreach (var category in categories)
+                    {
+                        await _context.Database.ExecuteSqlRawAsync(@"
+                            INSERT INTO mybic_category (id, title, slug, p_id, sort_order, created_at, created_by, updated_at, updated_by, status, link, code, short_title, icon, picture, picture_hover, app_icon, keyword, description, forweb, forapp, for_agent, type, is_deleted)
+                            VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}, {12}, {13}, {14}, {15}, {16}, {17}, {18}, {19}, {20}, {21}, {22}, {23})",
+                            category.Id, category.Title, category.Slug, category.ParentId, category.SortOrder, 
+                            category.CreatedAt, category.CreatedBy, category.UpdatedAt, category.UpdatedBy, 
+                            category.Status, category.Link, category.Code, category.ShortTitle, category.Icon,
+                            category.Picture, category.PictureHover, category.AppIcon, category.Keyword, 
+                            category.Description, category.ForWeb, category.ForApp, category.ForAgent,
+                            category.Type, category.IsDeleted);
+                    }
+                    
+                    await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT mybic_category OFF");
+                    await transaction.CommitAsync();
+                    
+                    _logger.LogInformation("Seeded {Count} categories", categories.Count);
+                }
+                catch (Exception)
+                {
+                    await transaction.RollbackAsync();
+                    throw;
+                }
             }
             catch (Exception ex)
             {
@@ -179,8 +219,32 @@ namespace MyInsuranceApi.Service
                     }
                 }
 
-                _context.Users.AddRange(users);
-                _logger.LogInformation("Seeded {Count} users", users.Count);
+                // Enable IDENTITY_INSERT for the table using transaction
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+                try
+                {
+                    await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT mybic_user ON");
+                    
+                    // Insert users one by one using raw SQL to ensure IDENTITY_INSERT works
+                    foreach (var user in users)
+                    {
+                        await _context.Database.ExecuteSqlRawAsync(@"
+                            INSERT INTO mybic_user (id, username, passwordHash, role, email, full_name, RefreshToken, created_at, RefreshTokenExpiryTime)
+                            VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8})",
+                            user.Id, user.Username, user.PasswordHash, user.Role, user.Email, 
+                            user.FullName, user.RefreshToken, user.CreatedAt, user.RefreshTokenExpiryTime);
+                    }
+                    
+                    await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT mybic_user OFF");
+                    await transaction.CommitAsync();
+                    
+                    _logger.LogInformation("Seeded {Count} users", users.Count);
+                }
+                catch (Exception)
+                {
+                    await transaction.RollbackAsync();
+                    throw;
+                }
             }
             catch (Exception ex)
             {
@@ -258,8 +322,36 @@ namespace MyInsuranceApi.Service
                     }
                 }
 
-                _context.Products.AddRange(products);
-                _logger.LogInformation("Seeded {Count} products", products.Count);
+                // Enable IDENTITY_INSERT for the table using transaction
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+                try
+                {
+                    await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT mybic_products ON");
+                    
+                    // Insert products one by one using raw SQL to ensure IDENTITY_INSERT works
+                    foreach (var product in products)
+                    {
+                        await _context.Database.ExecuteSqlRawAsync(@"
+                            INSERT INTO mybic_products (id, title, slug, description, content, picture, sort_order, created_at, created_by, updated_at, updated_by, status, p_id, keywords, focus, old_price, price, code, related, g_id, type, short_title, quyen_loi, bieu_phi, boi_thuong, preorder, pay_later, renewed_status, quytac_bieumau)
+                            VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}, {12}, {13}, {14}, {15}, {16}, {17}, {18}, {19}, {20}, {21}, {22}, {23}, {24}, {25}, {26}, {27}, {28})",
+                            product.Id, product.Title, product.Slug, product.Description, product.Content, product.Picture,
+                            product.Sort_Order, product.Created_At, product.Created_By, product.Updated_At, product.Updated_By,
+                            product.Status, product.P_Id, product.Keywords, product.Focus, product.Old_Price, product.Price,
+                            product.Code, product.Related, product.G_Id, product.Type, product.Short_Title, product.Quyen_Loi,
+                            product.Bieu_Phi, product.Boi_Thuong, product.Preorder, product.Pay_Later, product.Renewed_Status,
+                            product.Quytac_Bieumau);
+                    }
+                    
+                    await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT mybic_products OFF");
+                    await transaction.CommitAsync();
+                    
+                    _logger.LogInformation("Seeded {Count} products", products.Count);
+                }
+                catch (Exception)
+                {
+                    await transaction.RollbackAsync();
+                    throw;
+                }
             }
             catch (Exception ex)
             {
@@ -311,6 +403,14 @@ namespace MyInsuranceApi.Service
         {
             if (IsNullOrEmpty(value)) return null;
             return DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime result) ? result : null;
+        }
+
+        private static bool ParseBoolOrDefault(string? value, bool defaultValue)
+        {
+            if (IsNullOrEmpty(value)) return defaultValue;
+            if (value == "1" || value.Equals("true", StringComparison.OrdinalIgnoreCase)) return true;
+            if (value == "0" || value.Equals("false", StringComparison.OrdinalIgnoreCase)) return false;
+            return bool.TryParse(value, out bool result) ? result : defaultValue;
         }
     }
 }

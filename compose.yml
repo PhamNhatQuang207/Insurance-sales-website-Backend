@@ -1,7 +1,4 @@
 # docker-compose.yml
-
-version: '3.8'
-
 services:
   db:
     container_name: my_sqlserver
@@ -15,6 +12,12 @@ services:
       - "1434:1433"  # Using port 1434 on host to avoid conflict
     volumes:
       - sql_server_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Quang2005 -Q 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   backend:
     container_name: my_backend
@@ -24,12 +27,14 @@ services:
     ports:
       - "8080:80"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
-      - ConnectionStrings__DefaultConnection=Server=db;Database=BIC-database;User Id=sa;Password=Quang2005;TrustServerCertificate=True;MultipleActiveResultSets=true;
+      - ConnectionStrings__DefaultConnection=Server=db;Database=BIC;User Id=SA;Password=Quang2005;TrustServerCertificate=True;MultipleActiveResultSets=true;
       - ASPNETCORE_URLS=http://+:80
       - ASPNETCORE_ENVIRONMENT=Production
       - AppSettings__Token=myBICsupersecretkeyyyyyyyyyyysuperlonggggggggggg!!!!!!!!!!!!!!!!!!!!!!
+    restart: on-failure
 
 volumes:
   sql_server_data:

@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using BIC_be.Service;
+using MyInsuranceApi.Service;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -53,6 +54,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 
 builder.Services.AddAuthorization(); // Add this line
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<DatabaseSeederService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddCors(options =>
 {
@@ -80,5 +82,25 @@ app.UseAuthorization();
 
 
 app.MapControllers();
+
+// Seed the database
+try
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        logger.LogInformation("Starting database seeding process...");
+        
+        var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeederService>();
+        await seeder.SeedDatabaseAsync();
+        
+        logger.LogInformation("Database seeding process completed.");
+    }
+}
+catch (Exception ex)
+{
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    logger.LogError(ex, "An error occurred while seeding the database");
+}
 
 app.Run();

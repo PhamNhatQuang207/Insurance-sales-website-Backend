@@ -15,6 +15,11 @@ RUN dotnet publish "BIC be.csproj" -c Release -o /app/publish
 
 # Stage 2: Create the runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS final
+
+# Install ICU for globalization support
+RUN apk add --no-cache icu-libs
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+
 WORKDIR /app
 COPY --from=build /app/publish .
 EXPOSE 80

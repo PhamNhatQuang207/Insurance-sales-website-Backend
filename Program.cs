@@ -61,9 +61,18 @@ builder.Services.AddCors(options =>
     options.AddDefaultPolicy(
         policy =>
         {
-            policy.WithOrigins("http://localhost:4200")
-                  .AllowAnyHeader()
-                  .AllowAnyMethod();
+            if (builder.Environment.IsDevelopment())
+            {
+                policy.WithOrigins("http://localhost:4200")
+                     .AllowAnyHeader()
+                     .AllowAnyMethod();
+            }
+            else
+            {
+                policy.AllowAnyOrigin()
+                     .AllowAnyHeader()
+                     .AllowAnyMethod();
+            }
         });
 });
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -82,25 +91,5 @@ app.UseAuthorization();
 
 
 app.MapControllers();
-
-// Seed the database
-try
-{
-    using (var scope = app.Services.CreateScope())
-    {
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogInformation("Starting database seeding process...");
-        
-        var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeederService>();
-        await seeder.SeedDatabaseAsync();
-        
-        logger.LogInformation("Database seeding process completed.");
-    }
-}
-catch (Exception ex)
-{
-    var logger = app.Services.GetRequiredService<ILogger<Program>>();
-    logger.LogError(ex, "An error occurred while seeding the database");
-}
 
 app.Run();

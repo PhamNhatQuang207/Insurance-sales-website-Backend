@@ -173,3 +173,5 @@
 /home/quang/VSCODE/BIC web-app/BIC be/obj/Release/net8.0/BIC be.pdb
 /home/quang/VSCODE/BIC web-app/BIC be/obj/Release/net8.0/BIC be.genruntimeconfig.cache
 /home/quang/VSCODE/BIC web-app/BIC be/obj/Release/net8.0/ref/BIC be.dll
+/home/quang/VSCODE/BIC web-app/BIC be/bin/Release/net8.0/Dockerrun.aws.json
+/home/quang/VSCODE/BIC web-app/BIC be/bin/Release/net8.0/CsvHelper.dll

@@ -2,6 +2,8 @@
 bin/
 obj/
 out/
+publish/
+*.zip
 
 # Visual Studio / VS Code
 .vs/
@@ -13,9 +15,6 @@ out/
 *.user
 *.userosscache
 *.sln.docstates
-
-# Docker
-.dockerignore
 
 # Logs
 logs/

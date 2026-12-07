@@ -8,8 +8,6 @@ ENV NUGET_CERT_REVOCATION_MODE=offline
 
 COPY ["BIC be.csproj", "./"]
 RUN dotnet restore "BIC be.csproj" --disable-parallel
-RUN dotnet tool install --global dotnet-ef
-ENV PATH="${PATH}:/root/.dotnet/tools"
 COPY . .
 RUN dotnet publish "BIC be.csproj" -c Release -o /app/publish
 
@@ -25,12 +23,12 @@ WORKDIR /app
 # Copy the published output from the build stage
 COPY --from=build /app/publish .
 
-# Elastic Beanstalk uses port 80 by default
+# Expose HTTP port
 EXPOSE 80
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_URLS=http://+:80
 
-# Add health check for Elastic Beanstalk
+# Container health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:80/health || exit 1
 

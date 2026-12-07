@@ -1,66 +1,64 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using BIC_be.Service;
-using MyInsuranceApi.Models;
 using BIC_be.Dtos;
+using BIC_be.Service.Interfaces;
 using Microsoft.AspNetCore.Authorization;
-namespace BIC_be.Controller
+using Microsoft.AspNetCore.Mvc;
+using MyInsuranceApi.Models;
+
+namespace BIC_be.Controller;
+
+[Route("[controller]")]
+[ApiController]
+public class AuthController(IAuthService authService) : ControllerBase
 {
-    [Route("[controller]")]
-    [ApiController]
-    public class AuthController : ControllerBase
+    [HttpPost("register")]
+    public async Task<ActionResult<User>> Register(UserRegisterDto request, CancellationToken ct)
     {
-        private readonly AuthService authService;
-
-        public AuthController(AuthService _authService)
+        var user = await authService.RegisterAsync(request, ct);
+        if (user is null)
         {
-            authService = _authService;
-        }
-        [HttpPost("register")]
-        public async Task<ActionResult<User>> Register(UserRegisterDto request)
-        {
-            var user = await authService.RegisterAsync(request);
-            if (user == null)
-            {
-                return BadRequest("User already exists");
-            }
-            return Ok(new { message = "register complete" });
+            return BadRequest("User already exists");
         }
 
-        [HttpPost("login")]
-        public async Task<ActionResult<TokenResponseDto>> Login(UserDto request)
+        return Ok(new { message = "register complete" });
+    }
+
+    [HttpPost("login")]
+    public async Task<ActionResult<TokenResponseDto>> Login(UserDto request, CancellationToken ct)
+    {
+        var result = await authService.LoginAsync(request, ct);
+        if (result is null)
         {
-            var result = await authService.LoginAsync(request);
-            if (result == null)
-            {
-                return BadRequest("Invalid username or password");
-            }
-            return Ok(result);
+            return BadRequest("Invalid username or password");
         }
 
-        [HttpPost("refresh-token")]
-        public async Task<ActionResult<TokenResponseDto>> RefreshToken(RefreshTokenRequestDto request)
+        return Ok(result);
+    }
+
+    [HttpPost("refresh-token")]
+    public async Task<ActionResult<TokenResponseDto>> RefreshToken(
+        RefreshTokenRequestDto request,
+        CancellationToken ct)
+    {
+        var result = await authService.RefreshTokenAsync(request, ct);
+        if (result is null || string.IsNullOrEmpty(result.RefreshToken) || string.IsNullOrEmpty(result.AccessToken))
         {
-            var result = await authService.RefreshTokenAsync(request);
-            if (result == null || string.IsNullOrEmpty(result.RefreshToken) || string.IsNullOrEmpty(result.AccessToken))
-            {
-                return BadRequest("Invalid refresh token");
-            }
-            return Ok(result);
-        }
-        [Authorize]
-        [HttpGet]
-        public IActionResult AuthenticatedOnlyEndpoint()
-        {
-            return Ok("You are authenticated");
+            return BadRequest("Invalid refresh token");
         }
 
-        [Authorize(Roles = "Admin")]
-        [HttpGet("admin-only")]
-        public IActionResult AdminOnlyEndpoint()
-        {
+        return Ok(result);
+    }
+
+    [Authorize]
+    [HttpGet]
+    public IActionResult AuthenticatedOnlyEndpoint()
+    {
+        return Ok("You are authenticated");
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("admin-only")]
+    public IActionResult AdminOnlyEndpoint()
+    {
         return Ok("You are Admin");
-        }
     }
 }

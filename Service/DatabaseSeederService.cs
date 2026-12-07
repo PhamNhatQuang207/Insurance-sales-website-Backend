@@ -5,10 +5,11 @@ using MyInsuranceApi.Models.Csv;
 using System.Globalization;
 using CsvHelper;
 using CsvHelper.Configuration;
+using BIC_be.Service.Interfaces;
 
-namespace MyInsuranceApi.Service
+namespace BIC_be.Service
 {
-    public class DatabaseSeederService
+    public class DatabaseSeederService : IDatabaseSeederService
     {
         private readonly ApplicationDbContext _context;
         private readonly ILogger<DatabaseSeederService> _logger;
@@ -19,19 +20,18 @@ namespace MyInsuranceApi.Service
             _logger = logger;
         }
 
-        public async Task SeedDatabaseAsync()
+        public async Task SeedDatabaseAsync(CancellationToken ct = default)
         {
             try
             {
                 _logger.LogInformation("Starting database seeding process...");
 
-                // Ensure database exists and apply any pending migrations
-                _logger.LogInformation("Ensuring database exists and applying migrations...");
-                await _context.Database.EnsureCreatedAsync();
-                await _context.Database.MigrateAsync();
+                // Apply any pending migrations (do not call EnsureCreatedAsync before MigrateAsync)
+                _logger.LogInformation("Applying pending database migrations...");
+                await _context.Database.MigrateAsync(ct);
 
                 // Check if data already exists
-                if (await _context.Categories.AnyAsync() || await _context.Products.AnyAsync() || await _context.Users.AnyAsync())
+                if (await _context.Categories.AnyAsync(ct) || await _context.Products.AnyAsync(ct) || await _context.Users.AnyAsync(ct))
                 {
                     _logger.LogInformation("Database already contains data. Skipping seeding.");
                     return;

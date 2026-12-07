@@ -1,109 +1,137 @@
-using System;
-using MyInsuranceApi.Data;
-using MyInsuranceApi.Models;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using BIC_be.Configuration;
 using BIC_be.Dtos;
+using BIC_be.Service.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Cryptography;
+using MyInsuranceApi.Data;
+using MyInsuranceApi.Models;
+
 namespace BIC_be.Service;
 
-public class AuthService(ApplicationDbContext context, IConfiguration configuration)
+public class AuthService(
+    ApplicationDbContext context,
+    IOptions<AppSettings> appSettingsOptions,
+    IPasswordHasher<User> passwordHasher,
+    ILogger<AuthService> logger) : IAuthService
 {
-    public async Task<User?> RegisterAsync(UserRegisterDto request)
+    private readonly AppSettings _appSettings = appSettingsOptions.Value;
+
+    public async Task<User?> RegisterAsync(UserRegisterDto request, CancellationToken ct = default)
     {
-        if (await context.Users.AnyAsync(u => u.Username == request.Username))
+        if (await context.Users.AnyAsync(u => u.Username == request.Username, ct))
         {
             return null;
         }
-        var user = new User();
-        var hashedPassword = new PasswordHasher<User>().HashPassword(user, request.Password);
-        user.Username = request.Username;
-        user.PasswordHash = hashedPassword;
-        user.Email = request.Email;
-        user.FullName = request.FullName;
-        user.CreatedAt = DateTime.UtcNow;
-        user.Role = "User";
-        await context.Users.AddAsync(user);
-        await context.SaveChangesAsync();
+
+        var user = new User
+        {
+            Username = request.Username,
+            Email = request.Email,
+            FullName = request.FullName,
+            CreatedAt = DateTime.UtcNow,
+            Role = "User"
+        };
+
+        user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
+
+        await context.Users.AddAsync(user, ct);
+        await context.SaveChangesAsync(ct);
+
+        logger.LogInformation("Registered new user {Username} (Id: {UserId})", user.Username, user.Id);
         return user;
     }
-    public async Task<TokenResponseDto?> LoginAsync(UserDto request)
+
+    public async Task<TokenResponseDto?> LoginAsync(UserDto request, CancellationToken ct = default)
     {
-        var user = await context.Users.FirstOrDefaultAsync(u => u.Username == request.Username);
-        if (user == null)
+        var user = await context.Users.FirstOrDefaultAsync(u => u.Username == request.Username, ct);
+        if (user is null)
         {
             return null;
         }
-        if (new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
+
+        var verifyResult = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
+        if (verifyResult == PasswordVerificationResult.Failed)
         {
             return null;
         }
-        TokenResponseDto response = await CreateTokenResponse(user);
-        return response;
+
+        return await CreateTokenResponseAsync(user, ct);
     }
-    private async Task<TokenResponseDto> CreateTokenResponse(User user)
+
+    public async Task<TokenResponseDto?> RefreshTokenAsync(RefreshTokenRequestDto request, CancellationToken ct = default)
+    {
+        var user = await ValidateRefreshTokenAsync(request.UserId, request.RefreshToken, ct);
+        if (user is null)
+        {
+            return null;
+        }
+
+        return await CreateTokenResponseAsync(user, ct);
+    }
+
+    private async Task<TokenResponseDto> CreateTokenResponseAsync(User user, CancellationToken ct)
     {
         return new TokenResponseDto
         {
             AccessToken = CreateToken(user),
-            RefreshToken = await GenerateAndSaveRefreshTokenAsync(user)
+            RefreshToken = await GenerateAndSaveRefreshTokenAsync(user, ct)
         };
     }
-    public async Task<TokenResponseDto?> RefreshTokenAsync(RefreshTokenRequestDto request)
+
+    private async Task<User?> ValidateRefreshTokenAsync(int userId, string refreshToken, CancellationToken ct)
     {
-        var user = await ValidateRefreshTokenAsync(request.UserId, request.RefreshToken);
-        if (user == null)
+        var user = await context.Users.FindAsync([userId], ct);
+        if (user is null || user.RefreshToken != refreshToken || user.RefreshTokenExpiryTime < DateTime.UtcNow)
         {
             return null;
         }
-        return await CreateTokenResponse(user);
-    }
-    private async Task<User?> ValidateRefreshTokenAsync(int userId, string refreshToken)
-    {
-        var user = await context.Users.FindAsync(userId);
-        if (user == null || user.RefreshToken != refreshToken || user.RefreshTokenExpiryTime < DateTime.UtcNow)
-        {
-            return null;
-        }
+
         return user;
     }
-    private string GenerateRefreshToken()
+
+    private static string GenerateRefreshToken()
     {
         var randomNumber = new byte[32];
         using var rng = RandomNumberGenerator.Create();
         rng.GetBytes(randomNumber);
         return Convert.ToBase64String(randomNumber);
     }
-    private async Task<string> GenerateAndSaveRefreshTokenAsync(User user)
+
+    private async Task<string> GenerateAndSaveRefreshTokenAsync(User user, CancellationToken ct)
     {
         var refreshToken = GenerateRefreshToken();
         user.RefreshToken = refreshToken;
-        user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
-        await context.SaveChangesAsync();
+        user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(_appSettings.RefreshTokenExpirationDays);
+        await context.SaveChangesAsync(ct);
         return refreshToken;
     }
+
     private string CreateToken(User user)
     {
         var claims = new List<Claim>
         {
-            new Claim("Username", user.Username),
-            new Claim("Id", user.Id.ToString()),
-            new Claim("FullName", user.FullName ?? string.Empty),
-            new Claim("Email", user.Email ?? string.Empty),
-            new Claim(ClaimTypes.Role, user.Role)
+            new("Username", user.Username),
+            new("Id", user.Id.ToString()),
+            new("FullName", user.FullName ?? string.Empty),
+            new("Email", user.Email ?? string.Empty),
+            new(ClaimTypes.Role, user.Role)
         };
-        var key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(configuration.GetValue<string>("AppSettings:Token")!));
+
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_appSettings.Token));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512);
         var tokenDescriptor = new JwtSecurityToken(
-            issuer: configuration.GetValue<string>("AppSettings:Issuer"),
-            audience: configuration.GetValue<string>("AppSettings:Audience"),
+            issuer: _appSettings.Issuer,
+            audience: _appSettings.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(15),
-            signingCredentials: creds
-        );
+            expires: DateTime.UtcNow.AddMinutes(_appSettings.TokenExpirationMinutes),
+            signingCredentials: creds);
+
         return new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);
     }
 }

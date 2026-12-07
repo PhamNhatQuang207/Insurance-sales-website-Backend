@@ -1,12 +1,21 @@
-using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace BIC_be.Dtos;
 
 public class UserInfoChange
 {
+    [Required]
+    [StringLength(100)]
     public string FullName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string Username { get; set; } = string.Empty;
-    public string NewPassword { get; set; } = string.Empty;
 
+    [Required]
+    [EmailAddress]
+    [StringLength(100)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(50)]
+    public string Username { get; set; } = string.Empty;
+
+    public string? NewPassword { get; set; }
 }

@@ -7,7 +7,7 @@ public class OrderCreateDto
     [Required]
     public int ProductId { get; set; }
     [Required]
-    [StringLength(50)]
+    [StringLength(255)]
     public string ProductName { get; set; } = string.Empty;
     [Required]
     [Range(0.01, double.MaxValue, ErrorMessage = "Price must be greater than 0.")]

@@ -26,6 +26,8 @@
 **/node_modules
 **/npm-debug.log
 **/obj
+**/publish
+*.zip
 **/secrets.dev.yaml
 **/values.dev.yaml
 LICENSE

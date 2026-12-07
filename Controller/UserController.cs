@@ -1,58 +1,52 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using MyInsuranceApi.Data;
-using MyInsuranceApi.Models;
 using BIC_be.Dtos;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+using BIC_be.Extensions;
+using BIC_be.Service.Interfaces;
 using Microsoft.AspNetCore.Authorization;
-namespace BIC_be.Controller
+using Microsoft.AspNetCore.Mvc;
+
+namespace BIC_be.Controller;
+
+[Route("[controller]")]
+[ApiController]
+public class UserController(IUserService userService) : ControllerBase
 {
-    [Route("[controller]")]
-    [ApiController]
-    public class UserController : ControllerBase
+    [Authorize]
+    [HttpPost("change-info/{id}")]
+    public async Task<IActionResult> ChangeUserInfo(
+        string id,
+        [FromBody] UserInfoChange userInfoChange,
+        CancellationToken ct)
     {
-        private readonly ApplicationDbContext _context;
-        public UserController(ApplicationDbContext context)
+        if (!int.TryParse(id, out var targetUserId))
         {
-            _context = context;
+            return BadRequest("Invalid user ID format.");
         }
-        [Authorize]
-        [HttpPost("change-info/{id}")]
-        public async Task<IActionResult> ChangeUserInfo(string id, [FromBody] UserInfoChange userInfoChange)
+
+        var requesterId = User.GetUserId();
+        if (requesterId is null)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
+            return Unauthorized();
+        }
 
-            // Convert string id to int
-            if (!int.TryParse(id, out int userId))
-            {
-                return BadRequest("Invalid user ID format.");
-            }
+        try
+        {
+            var updated = await userService.UpdateUserInfoAsync(
+                targetUserId,
+                userInfoChange,
+                requesterId.Value,
+                User.IsAdmin(),
+                ct);
 
-            var user = await _context.Users.FindAsync(userId);
-            if (user == null)
+            if (!updated)
             {
                 return NotFound();
             }
-            if (string.IsNullOrEmpty(userInfoChange.FullName) || string.IsNullOrEmpty(userInfoChange.Email) || string.IsNullOrEmpty(userInfoChange.Username) || string.IsNullOrEmpty(userInfoChange.NewPassword))
-            {
-                return BadRequest("All fields are required.");
-            }
-            if (await _context.Users.AnyAsync(u => u.Username == userInfoChange.Username && u.Id != userId))
-            {
-                return BadRequest("Username already exists.");
-            }
-            user.FullName = userInfoChange.FullName;
-            user.Email = userInfoChange.Email;
-            user.Username = userInfoChange.Username;
-            user.PasswordHash = new PasswordHasher<User>().HashPassword(user, userInfoChange.NewPassword);
-
-            await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
         }
     }
 }

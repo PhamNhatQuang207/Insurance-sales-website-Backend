@@ -1,118 +1,63 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MyInsuranceApi.Data;
-using MyInsuranceApi.Models;
 using BIC_be.Dtos;
-namespace MyInsuranceApi.Controller
+using BIC_be.Service.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+using MyInsuranceApi.Models;
+
+namespace BIC_be.Controller;
+
+[Route("[controller]")]
+[ApiController]
+public class CategoriesController(ICategoryService categoryService) : ControllerBase
 {
-    [Route("[controller]")]
-    [ApiController]
-    public class CategoriesController : ControllerBase
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Category>>> GetCategories(CancellationToken ct)
     {
-        private readonly ApplicationDbContext _context;
+        var categories = await categoryService.GetAllCategoriesAsync(ct);
+        return Ok(categories);
+    }
 
-        public CategoriesController(ApplicationDbContext context)
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Category>> GetCategoryById(int id, CancellationToken ct)
+    {
+        if (id <= 0)
         {
-            _context = context;
+            return BadRequest("ID không hợp lệ.");
         }
 
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Category>>> GetCategories()
+        var category = await categoryService.GetCategoryByIdAsync(id, ct);
+        if (category is null)
         {
-            if (_context.Categories == null)
-            {
-                return NotFound("Không tìm thấy dữ liệu danh mục.");
-            }
-            return await _context.Categories.ToListAsync();
+            return NotFound($"Danh mục với ID '{id}' không tồn tại.");
         }
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Category>> GetCategoryById(int id)
+        return Ok(category);
+    }
+
+    [HttpGet("{id}/products")]
+    public async Task<ActionResult<IEnumerable<ProductSlugDto>>> GetProductsByCategory(
+        int id,
+        CancellationToken ct)
+    {
+        var products = await categoryService.GetProductsByCategoryAsync(id, ct);
+        if (products.Count == 0)
         {
-            if (id <= 0)
-            {
-                return BadRequest("ID không hợp lệ.");
-            }
-
-            var category = await _context.Categories.FindAsync(id);
-
-            if (category == null)
-            {
-                return NotFound($"Danh mục với ID '{id}' không tồn tại.");
-            }
-
-            return category;
-        }
-        [HttpGet("{id}/products")]
-        public async Task<ActionResult<IEnumerable<ProductSlugDto>>> GetProductsByCategory(int id)
-        {
-            var products = await _context.Products
-                                         .Where(p => p.G_Id == id)
-                                         .Select(p => new ProductSlugDto
-                                         {
-                                             Id = p.Id,
-                                             Title = p.Title,
-                                             Slug = p.Slug
-                                         })
-                                         .ToListAsync();
-
-            if (products == null || products.Count == 0)
-            {
-                return NotFound($"Không tìm thấy sản phẩm nào trong category có ID {id}.");
-            }
-
-            return products;
+            return NotFound($"Không tìm thấy sản phẩm nào trong category có ID {id}.");
         }
 
-        [HttpGet("ca-nhan")]
-        public async Task<ActionResult<IEnumerable<CategoryHeaderDto>>> GetPersonalCategories()
-        {
-            return await GetCategoriesByParentId(0);
-        }
+        return Ok(products);
+    }
 
-        [HttpGet("doanh-nghiep")]
-        public async Task<ActionResult<IEnumerable<CategoryHeaderDto>>> GetBusinessCategories()
-        {
-            return await GetCategoriesByParentId(1);
-        }
+    [HttpGet("ca-nhan")]
+    public async Task<ActionResult<IEnumerable<CategoryHeaderDto>>> GetPersonalCategories(CancellationToken ct)
+    {
+        var categories = await categoryService.GetCategoriesByParentIdAsync(0, ct);
+        return Ok(categories);
+    }
 
-        private async Task<ActionResult<IEnumerable<CategoryHeaderDto>>> GetCategoriesByParentId(int parentId)
-        {
-            var products = await _context.Products
-                                        .Include(p => p.Category) // Include the Category navigation property
-                                         .Where(p => p.P_Id == parentId) // Use the PId column directly
-                                         .ToListAsync();
-            
-            if (!products.Any())
-            {
-                return Ok(new List<CategoryHeaderDto>());
-            }
-            
-            var groupedProducts = products.GroupBy(p => p.G_Id); // Group by GId
-
-            var result = new List<CategoryHeaderDto>();
-
-            foreach (var group in groupedProducts)
-            {
-                var firstProductInGroup = group.First();
-                
-                var categoryDto = new CategoryHeaderDto
-                {
-                    Id = firstProductInGroup.Category?.Id ?? 0, 
-                    Title = firstProductInGroup.Category?.Title, 
-                    Products = group.Select(p => new ProductSlugDto
-                    {
-                        Id = p.Id,
-                        Title = p.Title,
-                        Slug = p.Slug
-                    }).ToList()
-                };
-
-                result.Add(categoryDto);
-            }
-
-            return Ok(result);
-        }
+    [HttpGet("doanh-nghiep")]
+    public async Task<ActionResult<IEnumerable<CategoryHeaderDto>>> GetBusinessCategories(CancellationToken ct)
+    {
+        var categories = await categoryService.GetCategoriesByParentIdAsync(1, ct);
+        return Ok(categories);
     }
 }

@@ -1,50 +1,34 @@
-using Microsoft.AspNetCore.Http;
+using BIC_be.Service.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MyInsuranceApi.Data;
 using MyInsuranceApi.Models;
-namespace MyInsuranceApi.Controllers
+
+namespace BIC_be.Controller;
+
+[Route("[controller]")]
+[ApiController]
+public class ProductsController(IProductService productService) : ControllerBase
 {
-    [Route("[controller]")]
-    [ApiController]
-    public class ProductsController : ControllerBase
+    [HttpGet("{slug}")]
+    public async Task<ActionResult<Product>> GetProductBySlug(string slug, CancellationToken ct)
     {
-        private readonly ApplicationDbContext _context;
-        public ProductsController(ApplicationDbContext context)
+        if (string.IsNullOrWhiteSpace(slug))
         {
-            _context = context;
+            return BadRequest("Slug không được rỗng.");
         }
-        [HttpGet("{slug}")]
-        public async Task<ActionResult<Product>> GetProductBySlug(string slug)
+
+        var product = await productService.GetProductBySlugAsync(slug, ct);
+        if (product is null)
         {
-            if (string.IsNullOrEmpty(slug))
-            {
-                return BadRequest("Slug không được rỗng.");
-            }
-
-            if (_context.Products == null)
-            {
-                return NotFound();
-            }
-
-            // Tìm sản phẩm bằng 'slug'
-            var product = await _context.Products.FirstOrDefaultAsync(p => p.Slug == slug);
-
-            if (product == null)
-            {
-                return NotFound();
-            }
-
-            return product;
+            return NotFound();
         }
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Product>>> GetProducts()
-        {
-            if (_context.Products == null)
-            {
-                return NotFound("Không tìm thấy dữ liệu sản phẩm.");
-            }
-            return await _context.Products.ToListAsync();
-        }
+
+        return Ok(product);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Product>>> GetProducts(CancellationToken ct)
+    {
+        var products = await productService.GetAllProductsAsync(ct);
+        return Ok(products);
     }
 }

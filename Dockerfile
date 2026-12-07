@@ -8,8 +8,6 @@ ENV NUGET_CERT_REVOCATION_MODE=offline
 
 COPY ["BIC be.csproj", "./"]
 RUN dotnet restore "BIC be.csproj" --disable-parallel
-RUN dotnet tool install --global dotnet-ef
-ENV PATH="${PATH}:/root/.dotnet/tools"
 COPY . .
 RUN dotnet publish "BIC be.csproj" -c Release -o /app/publish
 

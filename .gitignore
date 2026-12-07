@@ -16,9 +16,6 @@ publish/
 *.userosscache
 *.sln.docstates
 
-# Docker
-.dockerignore
-
 # Logs
 logs/
 *.log
